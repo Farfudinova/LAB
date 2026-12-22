@@ -1,24 +1,84 @@
-﻿Console.WriteLine("Работу выполнила Фарфудинова Екатерина");
-
-Console.Write("Введите имя: ");
-string firstName = Console.ReadLine();
-Console.Write("Введите фамилию: ");
-string lastName = Console.ReadLine();
-Console.Write("Введите год рождения: ");
-int birthYear = int.Parse(Console.ReadLine());
-int age = DateTime.Now.Year - birthYear;
-
-Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
-
-Console.WriteLine("Введите help, чтобы увидеть список команд");
-string[] todos = new string[2];
-int todoCount = 0;
-while (true)
+﻿class Program
 {
-    Console.Write("> ");
-    string input = Console.ReadLine();
+    private const int InitialCapacity = 2;
+    private const int CapacityMultiplier = 2;
 
-    if (input == "help")
+    private const string HelpCommand = "help";
+    private const string ProfileCommand = "profile";
+    private const string ViewCommand = "view";
+    private const string ExitCommand = "exit";
+    private const string AddPrefix = "add ";
+    private const char Quote = '"';
+
+    static void Main()
+    {
+        Console.WriteLine("Работу выполнила Фарфуднова Екатерина");
+
+        Console.Write("Введите имя: ");
+        string firstName = Console.ReadLine() ?? string.Empty;
+
+        Console.Write("Введите фамилию: ");
+        string lastName = Console.ReadLine() ?? string.Empty;
+
+        int birthYear = ReadBirthYear();
+        int age = DateTime.Now.Year - birthYear;
+
+        Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
+        Console.WriteLine("Введите help, чтобы увидеть список команд");
+
+        string[] todos = new string[InitialCapacity];
+        int taskCount = 0;
+
+        while (true)
+        {
+            Console.Write("> ");
+            string input = (Console.ReadLine() ?? string.Empty).Trim();
+
+            if (input.Length == 0)
+            {
+                continue;
+            }
+            else if (input == HelpCommand)
+            {
+                PrintHelp();
+            }
+            else if (input == ViewCommand)
+            {
+                PrintTasks(todos, taskCount);
+            }
+            else if (input == ExitCommand)
+            {
+                break;
+            }
+            else if (input == ProfileCommand)
+            {
+                PrintProfile(firstName, lastName, birthYear, age);
+            }
+            else if (input.StartsWith(AddPrefix))
+            {
+                AddTask(input, ref todos, ref taskCount);
+            }
+            else
+            {
+                Console.WriteLine("Неизвестная команда. Введите help");
+            }
+        }
+    }
+
+    static int ReadBirthYear()
+    {
+        int birthYear;
+        Console.Write("Введите год рождения: ");
+
+        while (!int.TryParse(Console.ReadLine(), out birthYear))
+        {
+            Console.Write("Год рождения должен быть числом. Попробуйте ещё раз: ");
+        }
+
+        return birthYear;
+    }
+
+    static void PrintHelp()
     {
         Console.WriteLine("help - список команд");
         Console.WriteLine("profile - данные пользователя");
@@ -27,47 +87,56 @@ while (true)
         Console.WriteLine("exit - выход");
     }
 
-    else if (input.StartsWith("add "))
+    static void PrintProfile(string firstName, string lastName, int birthYear, int age)
     {
-        string[] parts = input.Split('"');
-        if (parts.Length < 2 || parts[1] == "")
+        Console.WriteLine($"{firstName} {lastName}, год рождения {birthYear}, возраст {age}");
+    }
+
+    static void AddTask(string input, ref string[] todos, ref int taskCount)
+    {
+        string taskText = GetQuotedText(input);
+        if (string.IsNullOrWhiteSpace(taskText))
         {
             Console.WriteLine("Формат: add \"текст задачи\"");
-            continue;
+            return;
         }
-	if (todoCount == todos.Length)
-        {
-            string[] newTodos = new string[todos.Length * 2];
-            for (int i = 0; i < todos.Length; i++)
-            {
-                newTodos[i] = todos[i];
-            }
-            todos = newTodos;
-        }
-        todos[todoCount] = parts[1];
-        todoCount++;
+
+        EnsureCapacity(ref todos, taskCount);
+
+        todos[taskCount] = taskText;
+        taskCount++;
+
         Console.WriteLine("Задача добавлена");
     }
-    else if (input == "view")
+
+    static void PrintTasks(string[] todos, int taskCount)
     {
-        for (int i = 0; i < todos.Length; i++)
+        if (taskCount == 0)
         {
-            if (todos[i] != null)
-            {
-                Console.WriteLine($"{i + 1}. {todos[i]}");
-            }
+            Console.WriteLine("Список задач пуст");
+            return;
+        }
+
+        for (int i = 0; i < taskCount; i++)
+        {
+            Console.WriteLine($"{i + 1}. {todos[i]}");
         }
     }
-    else if (input == "exit")
+
+    static void EnsureCapacity(ref string[] todos, int taskCount)
     {
-        break;
+        if (taskCount < todos.Length)
+        {
+            return;
+        }
+
+        int newCapacity = todos.Length * CapacityMultiplier;
+        Array.Resize(ref todos, newCapacity);
     }
-    else if (input == "profile")
+
+    static string GetQuotedText(string input)
     {
-        Console.WriteLine($"{firstName} {lastName}, {birthYear}");
-    }
-    else
-    {
-        Console.WriteLine("Неизвестная команда. Введите help");
+        string[] parts = input.Split(Quote);
+        return parts.Length > 1 ? parts[1] : string.Empty;
     }
 }
