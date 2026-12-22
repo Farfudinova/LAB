@@ -10,7 +10,7 @@ int age = DateTime.Now.Year - birthYear;
 
 Console.WriteLine($"Добавлен пользователь {firstName} {lastName}, возраст - {age}");
 
-
+Console.WriteLine("Введите help, чтобы увидеть список команд");
 string[] todos = new string[2];
 int todoCount = 0;
 while (true)
