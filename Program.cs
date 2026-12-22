@@ -22,7 +22,7 @@ while (true)
     {
         Console.WriteLine("help - список команд");
         Console.WriteLine("profile - данные пользователя");
-        Console.WriteLine("add текст - добавить задачу");
+        Console.WriteLine("add \"текст\" - добавить задачу");
         Console.WriteLine("view - показать все задачи");
         Console.WriteLine("exit - выход");
     }
@@ -32,7 +32,7 @@ while (true)
         string[] parts = input.Split('"');
         if (parts.Length < 2 || parts[1] == "")
         {
-            Console.WriteLine("Формат: add текст задачи");
+            Console.WriteLine("Формат: add \"текст задачи\"");
             continue;
         }
 	if (todoCount == todos.Length)
