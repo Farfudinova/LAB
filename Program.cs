@@ -14,3 +14,16 @@ Console.WriteLine("Введите help, чтобы увидеть список �
 string[] todos = new string[2];
 int todoCount = 0;
 while (true)
+{
+    Console.Write("> ");
+    string input = Console.ReadLine();
+
+    if (input == "help")
+    {
+        Console.WriteLine("help - список команд");
+        Console.WriteLine("profile - данные пользователя");
+        Console.WriteLine("add \"текст\" - добавить задачу");
+        Console.WriteLine("view - показать все задачи");
+        Console.WriteLine("exit - выход");
+    }
+}
