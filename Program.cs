@@ -11,6 +11,7 @@
     private const string ExitCommand = "exit";
     private const string AddPrefix = "add ";
     private const string DonePrefix = "done ";
+    private const string DeletePrefix = "delete ";
     private const char Quote = '"';
 
     static void Main()
@@ -67,6 +68,10 @@
             {
                 CompleteTask(input, statuses, dates, taskCount);
             }
+            else if (input.StartsWith(DeletePrefix))
+            {
+                DeleteTask(input, ref todos, ref statuses, ref dates, ref taskCount);
+            }
             else
             {
                 Console.WriteLine("Неизвестная команда. Введите help");
@@ -94,6 +99,7 @@
         Console.WriteLine("add \"текст\" - добавить задачу");
         Console.WriteLine("view - показать все задачи");
         Console.WriteLine("done <номер> - отметить задачу выполненной");
+        Console.WriteLine("delete <номер> - удалить задачу");
         Console.WriteLine("exit - выход");
     }
 
@@ -139,6 +145,35 @@ static void PrintTasks(string[] todos, bool[] statuses, DateTime[] dates, int ta
             string statusText = statuses[i] ? "сделано" : "не сделано";
             Console.WriteLine($"{i + 1} {todos[i]} {statusText} {dates[i].ToString(DateFormat)}");
         }
+    }
+
+    static void DeleteTask(
+        string input,
+        ref string[] todos,
+        ref bool[] statuses,
+        ref DateTime[] dates,
+        ref int taskCount)
+    {
+        string indexText = input.Substring(DeletePrefix.Length).Trim();
+        if (!TryGetTaskIndex(indexText, taskCount, out int index))
+        {
+            Console.WriteLine("Неверный номер задачи");
+            return;
+        }
+
+        for (int i = index; i < taskCount - 1; i++)
+        {
+            todos[i] = todos[i + 1];
+            statuses[i] = statuses[i + 1];
+            dates[i] = dates[i + 1];
+        }
+
+        taskCount--;
+        todos[taskCount] = string.Empty;
+        statuses[taskCount] = false;
+        dates[taskCount] = default;
+
+        Console.WriteLine("Задача удалена");
     }
 
     static void CompleteTask(string input, bool[] statuses, DateTime[] dates, int taskCount)
