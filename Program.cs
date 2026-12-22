@@ -2,6 +2,8 @@
 {
     private const int InitialCapacity = 2;
     private const int CapacityMultiplier = 2;
+    private const string DateFormat = "dd.MM.yyyy";
+
 
     private const string HelpCommand = "help";
     private const string ProfileCommand = "profile";
@@ -46,7 +48,7 @@
             }
             else if (input == ViewCommand)
             {
-                PrintTasks(todos, taskCount);
+                PrintTasks(todos, statuses, dates, taskCount);
             }
             else if (input == ExitCommand)
             {
@@ -118,7 +120,7 @@
         Console.WriteLine("Задача добавлена");
     }
 
-    static void PrintTasks(string[] todos, int taskCount)
+static void PrintTasks(string[] todos, bool[] statuses, DateTime[] dates, int taskCount)
     {
         if (taskCount == 0)
         {
@@ -128,6 +130,7 @@
 
         for (int i = 0; i < taskCount; i++)
         {
+            string statusText = statuses[i] ? "сделано" : "не сделано";
             Console.WriteLine($"{i + 1}. {todos[i]}");
         }
     }
