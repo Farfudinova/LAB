@@ -12,6 +12,7 @@
     private const string AddPrefix = "add ";
     private const string DonePrefix = "done ";
     private const string DeletePrefix = "delete ";
+    private const string UpdatePrefix = "update ";
     private const char Quote = '"';
 
     static void Main()
@@ -72,6 +73,10 @@
             {
                 DeleteTask(input, ref todos, ref statuses, ref dates, ref taskCount);
             }
+            else if (input.StartsWith(UpdatePrefix))
+            {
+                UpdateTask(input, todos, dates, taskCount);
+            }
             else
             {
                 Console.WriteLine("Неизвестная команда. Введите help");
@@ -100,6 +105,7 @@
         Console.WriteLine("view - показать все задачи");
         Console.WriteLine("done <номер> - отметить задачу выполненной");
         Console.WriteLine("delete <номер> - удалить задачу");
+        Console.WriteLine("update <номер> \"новый текст\" - изменить текст задачи");
         Console.WriteLine("exit - выход");
     }
 
@@ -174,6 +180,27 @@ static void PrintTasks(string[] todos, bool[] statuses, DateTime[] dates, int ta
         dates[taskCount] = default;
 
         Console.WriteLine("Задача удалена");
+    }
+    static void UpdateTask(string input, string[] todos, DateTime[] dates, int taskCount)
+    {
+        string[] parts = input.Split(Quote);
+        if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[1]))
+        {
+            Console.WriteLine("Формат: update <номер> \"новый текст\"");
+            return;
+        }
+
+        string indexText = parts[0].Substring(UpdatePrefix.Length).Trim();
+        if (!TryGetTaskIndex(indexText, taskCount, out int index))
+        {
+            Console.WriteLine("Неверный номер задачи");
+            return;
+        }
+
+        todos[index] = parts[1];
+        dates[index] = DateTime.Now;
+
+        Console.WriteLine("Задача обновлена");
     }
 
     static void CompleteTask(string input, bool[] statuses, DateTime[] dates, int taskCount)
