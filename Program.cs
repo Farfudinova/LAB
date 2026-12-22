@@ -10,6 +10,7 @@
     private const string ViewCommand = "view";
     private const string ExitCommand = "exit";
     private const string AddPrefix = "add ";
+    private const string DonePrefix = "done ";
     private const char Quote = '"';
 
     static void Main()
@@ -62,6 +63,10 @@
             {
                 AddTask(input, ref todos, ref taskCount);
             }
+            else if (input.StartsWith(DonePrefix))
+            {
+                CompleteTask(input, statuses, dates, taskCount);
+            }
             else
             {
                 Console.WriteLine("Неизвестная команда. Введите help");
@@ -88,6 +93,7 @@
         Console.WriteLine("profile - данные пользователя");
         Console.WriteLine("add \"текст\" - добавить задачу");
         Console.WriteLine("view - показать все задачи");
+        Console.WriteLine("done <номер> - отметить задачу выполненной");
         Console.WriteLine("exit - выход");
     }
 
@@ -131,8 +137,23 @@ static void PrintTasks(string[] todos, bool[] statuses, DateTime[] dates, int ta
         for (int i = 0; i < taskCount; i++)
         {
             string statusText = statuses[i] ? "сделано" : "не сделано";
-            Console.WriteLine($"{i + 1}. {todos[i]}");
+            Console.WriteLine($"{i + 1} {todos[i]} {statusText} {dates[i].ToString(DateFormat)}");
         }
+    }
+
+    static void CompleteTask(string input, bool[] statuses, DateTime[] dates, int taskCount)
+    {
+        string indexText = input.Substring(DonePrefix.Length).Trim();
+        if (!TryGetTaskIndex(indexText, taskCount, out int index))
+        {
+            Console.WriteLine("Неверный номер задачи");
+            return;
+        }
+
+        statuses[index] = true;
+        dates[index] = DateTime.Now;
+
+        Console.WriteLine("Задача выполнена");
     }
 
     static void EnsureCapacity(
@@ -155,5 +176,22 @@ static void PrintTasks(string[] todos, bool[] statuses, DateTime[] dates, int ta
     {
         string[] parts = input.Split(Quote);
         return parts.Length > 1 ? parts[1] : string.Empty;
+    }
+    static bool TryGetTaskIndex(string text, int taskCount, out int index)
+    {
+        index = -1;
+
+        if (!int.TryParse(text, out int number))
+        {
+            return false;
+        }
+
+        if (number < 1 || number > taskCount)
+        {
+            return false;
+        }
+
+        index = number - 1;
+        return true;
     }
 }
