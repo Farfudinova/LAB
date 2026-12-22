@@ -13,3 +13,4 @@ Console.WriteLine($"Добавлен пользователь {firstName} {lastN
 
 string[] todos = new string[2];
 int todoCount = 0;
+while (true)
