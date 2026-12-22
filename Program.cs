@@ -27,6 +27,8 @@
         Console.WriteLine("Введите help, чтобы увидеть список команд");
 
         string[] todos = new string[InitialCapacity];
+        bool[] statuses = new bool[InitialCapacity];
+        DateTime[] dates = new DateTime[InitialCapacity];
         int taskCount = 0;
 
         while (true)
@@ -92,7 +94,12 @@
         Console.WriteLine($"{firstName} {lastName}, год рождения {birthYear}, возраст {age}");
     }
 
-    static void AddTask(string input, ref string[] todos, ref int taskCount)
+    static void AddTask(
+        string input,
+        ref string[] todos,
+        ref bool[] statuses,
+        ref DateTime[] dates,
+        ref int taskCount)
     {
         string taskText = GetQuotedText(input);
         if (string.IsNullOrWhiteSpace(taskText))
@@ -101,9 +108,11 @@
             return;
         }
 
-        EnsureCapacity(ref todos, taskCount);
+        EnsureCapacity(ref todos, ref statuses, ref dates, taskCount);
 
         todos[taskCount] = taskText;
+        statuses[taskCount] = false;
+        dates[taskCount] = DateTime.Now;
         taskCount++;
 
         Console.WriteLine("Задача добавлена");
@@ -123,7 +132,11 @@
         }
     }
 
-    static void EnsureCapacity(ref string[] todos, int taskCount)
+    static void EnsureCapacity(
+        ref string[] todos,
+        ref bool[] statuses,
+        ref DateTime[] dates,
+        int taskCount)
     {
         if (taskCount < todos.Length)
         {
@@ -132,8 +145,9 @@
 
         int newCapacity = todos.Length * CapacityMultiplier;
         Array.Resize(ref todos, newCapacity);
+        Array.Resize(ref statuses, newCapacity);
+        Array.Resize(ref dates, newCapacity);
     }
-
     static string GetQuotedText(string input)
     {
         string[] parts = input.Split(Quote);
